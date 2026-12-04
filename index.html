@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>STORE 0014 — Apps & Games</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--text:#f4f7fb;--muted:#9aabc2;--accent:#6ee7b7;--line:#26364d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1220ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.nav{max-width:1180px;margin:auto;padding:15px 20px;display:flex;align-items:center;gap:16px}
+.brand{font-weight:900;font-size:21px;letter-spacing:1px;white-space:nowrap}.brand span{color:var(--accent)}
+.search{flex:1;max-width:560px;margin:auto}.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 16px;color:white;outline:none}
+button{cursor:pointer;border:0;font-weight:750;border-radius:12px;padding:12px 16px;background:var(--accent);color:#06251b}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+main{max-width:1180px;margin:30px auto;padding:0 20px}
+.hero{padding:30px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 85% 15%,#1c5b50 0,transparent 35%),linear-gradient(135deg,#15253b,#101827)}
+.hero small{color:var(--accent);font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(30px,5vw,48px);margin:12px 0}.hero p{color:var(--muted);max-width:620px;line-height:1.6;margin-bottom:22px}
+.tabs{display:flex;gap:9px;overflow:auto;margin:25px 0}.tab{background:var(--panel);color:var(--muted);border:1px solid var(--line);white-space:nowrap}.tab.active{background:var(--accent);color:#06251b;border-color:var(--accent)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 15px}.section-head h2{margin:0;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}
+.app-top{display:flex;gap:12px;align-items:center}.app-icon{width:58px;height:58px;border-radius:15px;background:linear-gradient(135deg,#254a68,#226b5b);display:grid;place-items:center;font-size:27px;flex-shrink:0;overflow:hidden}
+.app-icon img{width:100%;height:100%;object-fit:cover}.app-name{font-weight:800;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:5px}
+.desc{color:var(--muted);font-size:13px;line-height:1.5;min-height:39px;margin:14px 0}
+.card-actions{display:flex;gap:8px}.card-actions button{flex:1;padding:10px 8px;font-size:12px}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px;grid-column:1/-1}
+footer{border-top:1px solid var(--line);margin-top:55px;padding:25px 20px;color:var(--muted);text-align:center;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:10;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}
+.dialog{width:min(540px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.dialog h2{margin:0 0 8px}.dialog p{color:var(--muted);font-size:13px;line-height:1.5}
+form{display:grid;gap:12px;margin-top:18px}label{font-size:13px;color:#c8d4e4}input,textarea,select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0b1423;color:white;margin-top:6px;outline:none}textarea{min-height:85px;resize:vertical}.row{display:flex;gap:10px}.row>*{flex:1}.note{background:#302a18;border:1px solid #65532b;color:#f3d99a;padding:11px;border-radius:12px;font-size:12px;line-height:1.5}
+.close{float:right;background:var(--panel2);color:white;padding:7px 11px}
+@media(max-width:620px){.nav{flex-wrap:wrap}.brand{font-size:19px}.search{order:3;flex-basis:100%;max-width:none}.nav>button{margin-left:auto}.hero{padding:23px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}.app-icon{width:48px;height:48px}.app-name{font-size:13px}.card-actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <div class="brand">STORE <span>0014</span></div>
+  <div class="search"><input id="search" type="search" placeholder="Search apps, games and files..."></div>
+  <button id="openUpload">＋ Upload</button>
+</div></header>
+<main>
+  <section class="hero">
+    <small>WELCOME TO STORE 0014</small>
+    <h1>Discover apps.<br>Play more.</h1>
+    <p>Your community space for Android apps, games and useful files. Explore the collection or submit your own project.</p>
+    <button id="heroUpload">Submit your app</button>
+  </section>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-cat="All">For you</button>
+    <button class="tab" data-cat="Apps">Apps</button>
+    <button class="tab" data-cat="Games">Games</button>
+    <button class="tab" data-cat="Tools">Tools</button>
+    <button class="tab" data-cat="Other">Other files</button>
+  </div>
+  <div class="section-head"><h2 id="sectionTitle">Featured apps & games</h2><span class="meta" id="count"></span></div>
+  <section class="grid" id="appGrid"></section>
+</main>
+<footer>© 2026 STORE 0014 · Independent app sharing platform<br>Only upload files you own or have permission to share.</footer>
+
+<div class="modal" id="uploadModal">
+ <div class="dialog">
+  <button class="close" id="closeModal">✕</button>
+  <h2>Submit to STORE 0014</h2>
+  <p>Share an app, game or file with the community. Submissions should be reviewed before being published.</p>
+  <div class="note">Demo mode: this GitHub Pages starter previews selected files only in your current browser. To let everyone upload and download files, connect Firebase Storage + Firestore and enable admin approval.</div>
+  <form id="uploadForm">
+   <label>App / file name<input id="fileName" required maxlength="50" placeholder="e.g. My New Game"></label>
+   <div class="row">
+    <label>Category<select id="category"><option>Apps</option><option>Games</option><option>Tools</option><option>Other</option></select></label>
+    <label>Version<input id="version" maxlength="20" placeholder="1.0"></label>
+   </div>
+   <label>Description<textarea id="description" maxlength="220" placeholder="What does your app or game do?"></textarea></label>
+   <label>App icon (optional)<input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+   <label>Choose file (APK, ZIP, PDF, etc.)<input id="payload" type="file" required></label>
+   <div class="row"><button type="submit">Submit preview</button><button type="button" class="secondary" id="cancelUpload">Cancel</button></div>
+  </form>
+ </div>
+</div>
+<script>
+const starter = [
+ {name:"Pixel Runner",cat:"Games",version:"1.0",desc:"A sample arcade game listing for your store.",emoji:"🎮",demo:true},
+ {name:"Quick Notes",cat:"Apps",version:"1.2",desc:"A simple sample notes app listing.",emoji:"📝",demo:true},
+ {name:"File Toolkit",cat:"Tools",version:"1.0",desc:"A sample utility listing. Replace with your own uploads.",emoji:"🧰",demo:true},
+ {name:"Space Quest",cat:"Games",version:"0.9",desc:"A sample space adventure game listing.",emoji:"🚀",demo:true}
+];
+let items = [...starter], active="All";
+const grid=document.getElementById("appGrid"), search=document.getElementById("search");
+function render(){
+ const q=search.value.toLowerCase();
+ const shown=items.filter(x=>(active==="All"||x.cat===active)&&(`${x.name} ${x.desc} ${x.cat}`).toLowerCase().includes(q));
+ document.getElementById("count").textContent=`${shown.length} items`;
+ document.getElementById("sectionTitle").textContent=active==="All"?"Featured apps & games":active;
+ grid.innerHTML="";
+ if(!shown.length){grid.innerHTML='<div class="empty">No items found. Try another search or submit a file.</div>';return}
+ shown.forEach((x,i)=>{
+  const card=document.createElement("article");card.className="card";
+  const top=document.createElement("div");top.className="app-top";
+  const icon=document.createElement("div");icon.className="app-icon";
+  if(x.iconUrl){const im=document.createElement("img");im.src=x.iconUrl;icon.append(im)}else icon.textContent=x.emoji||"📦";
+  const info=document.createElement("div");info.innerHTML=`<div class="app-name"></div><div class="meta"></div>`;
+  info.querySelector(".app-name").textContent=x.name;
+  info.querySelector(".meta").textContent=`${x.cat} · v${x.version||"1.0"}`;
+  top.append(icon,info);
+  const desc=document.createElement("div");desc.className="desc";desc.textContent=x.desc||"No description provided.";
+  const actions=document.createElement("div");actions.className="card-actions";
+  const detail=document.createElement("button");detail.className="secondary";detail.textContent="Details";
+  detail.onclick=()=>alert(`${x.name}\\nCategory: ${x.cat}\\nVersion: ${x.version||"1.0"}\\n\\n${x.desc||""}`);
+  const download=document.createElement("button");download.textContent="Download";
+  download.disabled=!x.fileUrl;download.style.opacity=x.fileUrl?"1":".5";
+  download.onclick=()=>{if(x.fileUrl){const a=document.createElement("a");a.href=x.fileUrl;a.download=x.fileName||x.name;a.click()}};
+  actions.append(detail,download);card.append(top,desc,actions);grid.append(card);
+ });
+}
+function openModal(){document.getElementById("uploadModal").classList.add("show")}
+function closeModal(){document.getElementById("uploadModal").classList.remove("show")}
+document.getElementById("openUpload").onclick=openModal;
+document.getElementById("heroUpload").onclick=openModal;
+document.getElementById("closeModal").onclick=closeModal;
+document.getElementById("cancelUpload").onclick=closeModal;
+search.addEventListener("input",render);
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));b.classList.add("active");active=b.dataset.cat;render();
+}));
+document.getElementById("uploadForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const file=document.getElementById("payload").files[0], icon=document.getElementById("iconFile").files[0];
+ if(!file)return;
+ const iconUrl=icon?URL.createObjectURL(icon):null;
+ items.unshift({name:document.getElementById("fileName").value,cat:document.getElementById("category").value,version:document.getElementById("version").value||"1.0",desc:document.getElementById("description").value,emoji:"📦",iconUrl,fileUrl:URL.createObjectURL(file),fileName:file.name});
+ active="All";document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.cat==="All"));
+ render();e.target.reset();closeModal();
+ alert("Preview added in this browser session. It is not uploaded to a public server yet.");
+});
+render();
+</script>
+</body>
+</html>
