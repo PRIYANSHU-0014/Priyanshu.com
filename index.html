@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>STORE 0014 — Apps & Games</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--text:#f4f7fb;--muted:#9aabc2;--accent:#6ee7b7;--line:#26364d;--bad:#ff8a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1220ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.nav{max-width:1180px;margin:auto;padding:15px 20px;display:flex;align-items:center;gap:16px}
+.brand{font-weight:900;font-size:21px;letter-spacing:1px;white-space:nowrap}.brand span{color:var(--accent)}
+.search{flex:1;max-width:560px;margin:auto}.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 16px;color:#fff;outline:none}
+button{cursor:pointer;border:0;font:inherit;font-weight:750;border-radius:12px;padding:12px 16px;background:var(--accent);color:#06251b}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1180px;margin:30px auto;padding:0 20px}
+.hero{padding:30px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 85% 15%,#1c5b50 0,transparent 35%),linear-gradient(135deg,#15253b,#101827)}
+.hero small{color:var(--accent);font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(30px,5vw,48px);margin:12px 0}.hero p{color:var(--muted);max-width:620px;line-height:1.6;margin-bottom:22px}
+.stats{display:flex;gap:26px;margin-top:22px;color:var(--muted);font-size:13px}.stats b{display:block;color:var(--text);font-size:20px}
+.tabs{display:flex;gap:9px;overflow:auto;margin:25px 0}.tab{background:var(--panel);color:var(--muted);border:1px solid var(--line);white-space:nowrap}.tab.active{background:var(--accent);color:#06251b;border-color:var(--accent)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 15px;gap:10px}.section-head h2{margin:0;font-size:22px}
+.sort{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0;cursor:pointer;display:flex;flex-direction:column;transition:border-color .15s}
+.card:hover,.card:focus-visible{border-color:var(--accent);outline:0}
+.app-top{display:flex;gap:12px;align-items:center}
+.app-icon{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;font-size:26px;font-weight:800;flex-shrink:0;overflow:hidden;color:#fff}
+.app-icon img{width:100%;height:100%;object-fit:cover}
+.app-name{font-weight:800;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:5px}
+.desc{color:var(--muted);font-size:13px;line-height:1.5;margin:14px 0;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card button{padding:10px 8px;font-size:13px;width:100%}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px;grid-column:1/-1;line-height:1.6}
+.empty.err{color:var(--bad);border-color:var(--bad)}
+footer{border-top:1px solid var(--line);margin-top:55px;padding:25px 20px;color:var(--muted);text-align:center;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}
+.dialog{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;position:relative}
+.dialog.wide{width:min(760px,100%)}
+.dialog h2{margin:0 0 8px}.dialog p{color:var(--muted);font-size:13px;line-height:1.5}
+.close{position:absolute;top:14px;right:14px;background:var(--panel2);color:#fff;padding:7px 11px;border:1px solid var(--line)}
+form{display:grid;gap:12px;margin-top:16px}label{font-size:13px;color:#c8d4e4}
+input,textarea,select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0b1423;color:#fff;margin-top:6px;outline:none;font:inherit}
+input[type=file]{padding:9px}textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.bar{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;display:none}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+#msg{font-size:13px;min-height:18px;color:var(--muted)}#msg.err{color:var(--bad)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}.thumbs img{width:54px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+/* detail */
+.d-head{display:flex;gap:16px;align-items:center;padding-right:46px}
+.d-head .app-icon{width:84px;height:84px;font-size:36px;border-radius:20px}
+.d-head h2{font-size:24px;margin:0}
+.d-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0;text-align:center}
+.d-stats div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 6px}
+.d-stats b{display:block;font-size:17px}.d-stats span{font-size:11px;color:var(--muted)}
+.shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin:6px 0 16px}
+.shots img{height:260px;border-radius:12px;border:1px solid var(--line);cursor:zoom-in;flex:none}
+.d-desc{white-space:pre-wrap;line-height:1.6;color:#c8d4e4;font-size:14px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin:16px 0;color:var(--muted)}.info b{color:var(--text);font-weight:600;overflow-wrap:anywhere}
+#dlBtn{width:100%;padding:14px;font-size:16px;margin-top:6px}
+#lightbox img{max-width:100%;max-height:92vh;border-radius:12px}
+@media(max-width:620px){.nav{flex-wrap:wrap}.brand{font-size:19px}.search{order:3;flex-basis:100%;max-width:none}.nav>button{margin-left:auto}.hero{padding:23px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}.app-icon{width:48px;height:48px}.app-name{font-size:13px}.shots img{height:220px}.row{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <div class="brand">STORE <span>0014</span></div>
+  <div class="search"><input id="search" type="search" placeholder="Search apps, games and files..." aria-label="Search"></div>
+  <button id="openUpload">＋ Upload</button>
+</div></header>
+
+<main>
+  <section class="hero">
+    <small>WELCOME TO STORE 0014</small>
+    <h1>Discover apps.<br>Play more.</h1>
+    <p>Your community space for Android apps, games and useful files. Explore the collection or submit your own project.</p>
+    <button id="heroUpload">Submit your app</button>
+    <div class="stats"><div><b id="stApps">0</b>Uploads</div><div><b id="stDl">0</b>Downloads</div></div>
+  </section>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-cat="All">For you</button>
+    <button class="tab" data-cat="Apps">Apps</button>
+    <button class="tab" data-cat="Games">Games</button>
+    <button class="tab" data-cat="Tools">Tools</button>
+    <button class="tab" data-cat="Other">Other files</button>
+  </div>
+  <div class="section-head">
+    <h2 id="sectionTitle">Featured apps & games</h2>
+    <select class="sort" id="sort" aria-label="Sort"><option value="new">Newest</option><option value="dl">Most downloaded</option></select>
+  </div>
+  <section class="grid" id="appGrid"><div class="empty">Loading...</div></section>
+</main>
+<footer>© 2026 STORE 0014 · Independent app sharing platform<br>Only upload files you own or have permission to share.</footer>
+
+<!-- Upload -->
+<div class="modal" id="uploadModal"><div class="dialog">
+  <button class="close" data-close aria-label="Close">✕</button>
+  <h2>Submit to STORE 0014</h2>
+  <p>Share an app, game or file. Add details and screenshots so people know what they are downloading.</p>
+  <form id="uploadForm">
+    <label>App / file name<input id="fName" required maxlength="50" placeholder="e.g. My New Game"></label>
+    <div class="row">
+      <label>Category<select id="fCat"><option>Apps</option><option>Games</option><option>Tools</option><option>Other</option></select></label>
+      <label>Version<input id="fVer" maxlength="20" placeholder="1.0"></label>
+    </div>
+    <label>Developer name<input id="fDev" maxlength="40" placeholder="Your name or team"></label>
+    <label>Short description<input id="fShort" maxlength="90" placeholder="One line about your app"></label>
+    <label>Full details (features, what's new, requirements)<textarea id="fDesc" maxlength="1500"></textarea></label>
+    <label>APK / file<input id="fFile" type="file" required><div class="hint">Max <span id="maxMb"></span> MB</div></label>
+    <label>App icon (optional)<input id="fIcon" type="file" accept="image/png,image/jpeg,image/webp"></label>
+    <label>Screenshots (up to 8)<input id="fShots" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <div id="msg"></div>
+    <div class="row"><button type="submit" id="submitBtn">Upload</button><button type="button" class="secondary" data-close>Cancel</button></div>
+  </form>
+</div></div>
+
+<!-- Details -->
+<div class="modal" id="detailModal"><div class="dialog wide" id="detail"></div></div>
+<div class="modal" id="lightbox"><img alt="Screenshot"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+import { getFirestore, collection, addDoc, doc, updateDoc, increment, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBP2BZUQlENDD3eFgP_votwMGFaazLpyjQ",
+  authDomain: "atore0014.firebaseapp.com",
+  projectId: "atore0014",
+  storageBucket: "atore0014.firebasestorage.app",
+  messagingSenderId: "27417420181",
+  appId: "1:27417420181:web:30c6115c5b54845524969c",
+  measurementId: "G-79J8FD8YHQ"
+};
+const fb = initializeApp(firebaseConfig);
+try { getAnalytics(fb); } catch (e) {}
+const db = getFirestore(fb), storage = getStorage(fb);
+
+const MAX_MB = 200, MAX_SHOTS = 8;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtSize = b => !b ? "—" : b >= 1073741824 ? (b/1073741824).toFixed(2)+" GB" : b >= 1048576 ? (b/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(b/1024))+" KB";
+const fmtNum = n => n >= 1e6 ? (n/1e6).toFixed(1)+"M" : n >= 1e3 ? (n/1e3).toFixed(1)+"K" : String(n||0);
+const hue = s => [...s].reduce((a,c)=>a+c.charCodeAt(0),0) % 360;
+const fmtDate = t => t?.toDate ? t.toDate().toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : "Just now";
+$("maxMb").textContent = MAX_MB;
+
+let items = [], active = "All", openId = null;
+
+const icon = x => x.iconUrl
+  ? `<div class="app-icon"><img src="${esc(x.iconUrl)}" alt="" loading="lazy"></div>`
+  : `<div class="app-icon" style="background:hsl(${hue(x.name||"A")} 50% 38%)">${esc((x.name||"?")[0].toUpperCase())}</div>`;
+
+function render() {
+  const q = $("search").value.toLowerCase();
+  let list = items.filter(x => (active==="All"||x.cat===active) && `${x.name} ${x.short} ${x.dev} ${x.cat}`.toLowerCase().includes(q));
+  if ($("sort").value === "dl") list = [...list].sort((a,b)=>(b.downloads||0)-(a.downloads||0));
+  $("appGrid").innerHTML = list.length ? list.map(x => `
+    <article class="card" tabindex="0" data-id="${x.id}">
+      <div class="app-top">${icon(x)}<div><div class="app-name">${esc(x.name)}</div>
+      <div class="meta">${esc(x.cat)}${x.version?" · v"+esc(x.version):""}</div></div></div>
+      <div class="desc">${esc(x.short || x.desc || "No description")}</div>
+      <div class="meta" style="margin:0 0 10px">${fmtSize(x.size)} · ⬇ ${fmtNum(x.downloads)}</div>
+      <button>View & download</button>
+    </article>`).join("") : `<div class="empty">Yahan abhi kuch nahi hai.<br>Upload button se pehli app ya file daalo.</div>`;
+  $("stApps").textContent = items.length;
+  $("stDl").textContent = fmtNum(items.reduce((a,x)=>a+(x.downloads||0),0));
+  if (openId) showDetail(openId, true);
+}
+
+onSnapshot(query(collection(db,"apps"), orderBy("createdAt","desc")),
+  snap => { items = snap.docs.map(d => ({id:d.id, ...d.data()})); render(); },
+  err => { $("appGrid").innerHTML = `<div class="empty err">Data load nahi hua: ${esc(err.message)}<br>Firebase Rules check karo.</div>`; });
+
+/* tabs, search, sort */
+$("tabs").onclick = e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  active = b.dataset.cat;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t===b));
+  $("sectionTitle").textContent = active==="All" ? "Featured apps & games" : b.textContent;
+  render();
+};
+$("search").oninput = render; $("sort").onchange = render;
+
+/* modals */
+const open = id => $(id).classList.add("show");
+const shut = id => $(id).classList.remove("show");
+$("openUpload").onclick = $("heroUpload").onclick = () => open("uploadModal");
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => shut("uploadModal"));
+document.addEventListener("keydown", e => { if (e.key==="Escape") { shut("uploadModal"); closeDetail(); shut("lightbox"); }});
+$("lightbox").onclick = () => shut("lightbox");
+$("detailModal").onclick = e => { if (e.target.id==="detailModal") closeDetail(); };
+$("uploadModal").onclick = e => { if (e.target.id==="uploadModal") shut("uploadModal"); };
+
+/* details */
+function closeDetail(){ openId = null; shut("detailModal"); }
+function showDetail(id, refresh) {
+  const x = items.find(i => i.id===id); if (!x) { closeDetail(); return; }
+  openId = id;
+  const keep = refresh ? $("detail").scrollTop : 0;
+  $("detail").innerHTML = `
+    <button class="close" id="dClose" aria-label="Close">✕</button>
+    <div class="d-head">${icon(x)}<div><h2>${esc(x.name)}</h2>
+      <div class="meta">${esc(x.dev||"Unknown developer")} · ${esc(x.cat)}</div></div></div>
+    <div class="d-stats">
+      <div><b>${fmtSize(x.size)}</b><span>Size</span></div>
+      <div><b>${fmtNum(x.downloads)}</b><span>Downloads</span></div>
+      <div><b>${x.version?"v"+esc(x.version):"—"}</b><span>Version</span></div>
+    </div>
+    <button id="dlBtn">⬇ Download</button>
+    ${x.shots?.length ? `<h3>Screenshots</h3><div class="shots">${x.shots.map(u=>`<img src="${esc(u)}" alt="Screenshot" loading="lazy">`).join("")}</div>` : ""}
+    <h3>About</h3>
+    <div class="d-desc">${esc(x.desc || x.short || "No details provided.")}</div>
+    <div class="info"><span>File</span><b>${esc(x.fileName||"—")}</b><span>Uploaded</span><b>${fmtDate(x.createdAt)}</b><span>Developer</span><b>${esc(x.dev||"—")}</b></div>`;
+  open("detailModal"); $("detail").scrollTop = keep;
+  $("dClose").onclick = closeDetail;
+  $("dlBtn").onclick = async () => {
+    const a = document.createElement("a");
+    a.href = x.fileUrl; a.target = "_blank"; a.rel = "noopener"; a.download = x.fileName || "";
+    document.body.appendChild(a); a.click(); a.remove();
+    try { await updateDoc(doc(db,"apps",x.id), { downloads: increment(1) }); } catch (e) { console.warn(e); }
+  };
+  $("detail").querySelectorAll(".shots img").forEach(im => im.onclick = () => { $("lightbox").querySelector("img").src = im.src; open("lightbox"); });
+}
+$("appGrid").onclick = e => { const c = e.target.closest(".card"); if (c) showDetail(c.dataset.id); };
+$("appGrid").onkeydown = e => { if (e.key==="Enter") { const c = e.target.closest(".card"); if (c) showDetail(c.dataset.id); }};
+
+/* screenshot previews */
+$("fShots").onchange = e => {
+  const files = [...e.target.files].slice(0, MAX_SHOTS);
+  $("thumbs").innerHTML = files.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
+};
+
+/* upload */
+function say(t, err) { $("msg").textContent = t; $("msg").className = err ? "err" : ""; }
+function putFile(file, path, onBytes) {
+  return new Promise((res, rej) => {
+    const task = uploadBytesResumable(ref(storage, path), file, { contentType: file.type || "application/octet-stream" });
+    task.on("state_changed", s => onBytes(s.bytesTransferred), rej, async () => res(await getDownloadURL(task.snapshot.ref)));
+  });
+}
+
+$("uploadForm").onsubmit = async e => {
+  e.preventDefault();
+  const file = $("fFile").files[0], iconF = $("fIcon").files[0];
+  const shots = [...$("fShots").files].slice(0, MAX_SHOTS);
+  if (!file) return;
+  if (file.size > MAX_MB*1048576) return say(`File ${MAX_MB} MB se choti honi chahiye.`, true);
+  const all = [file, ...(iconF?[iconF]:[]), ...shots];
+  const total = all.reduce((a,f)=>a+f.size, 0), done = new Array(all.length).fill(0);
+  const progress = i => b => {
+    done[i] = b;
+    const p = Math.round(done.reduce((a,v)=>a+v,0) / total * 100);
+    $("barI").style.width = p+"%"; say(`Uploading... ${p}%`);
+  };
+  const safe = n => n.replace(/[^\w.\-]/g, "_");
+  const base = `apps/${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+  $("submitBtn").disabled = true; $("bar").style.display = "block"; $("barI").style.width = "0";
+  try {
+    let i = 0;
+    const fileUrl = await putFile(file, `${base}/${safe(file.name)}`, progress(i++));
+    const iconUrl = iconF ? await putFile(iconF, `${base}/icon_${safe(iconF.name)}`, progress(i++)) : "";
+    const shotUrls = [];
+    for (const s of shots) shotUrls.push(await putFile(s, `${base}/shot_${shotUrls.length}_${safe(s.name)}`, progress(i++)));
+    await addDoc(collection(db, "apps"), {
+      name: $("fName").value.trim(), cat: $("fCat").value, version: $("fVer").value.trim(),
+      dev: $("fDev").value.trim(), short: $("fShort").value.trim(), desc: $("fDesc").value.trim(),
+      fileUrl, fileName: file.name, size: file.size, iconUrl, shots: shotUrls,
+      downloads: 0, createdAt: serverTimestamp()
+    });
+    e.target.reset(); $("thumbs").innerHTML = ""; say("");
+    shut("uploadModal");
+  } catch (err) {
+    say("Upload fail: " + (err.code || err.message) + " (Firebase Rules / Storage plan check karo)", true);
+  } finally {
+    $("submitBtn").disabled = false; $("bar").style.display = "none";
+  }
+};
+</script>
+</body>
+</html>
